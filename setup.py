@@ -667,7 +667,7 @@ def setup(python_exe: str, ext_dir: Path, gpu_sm: int, cuda_version: int = 0) ->
     # torch CUDA context. onnxruntime-gpu (rembg[gpu]) is unused and its
     # wheel download fails pip hash verification.
     print("[setup] Installing rembg …")
-    _pip(venv, "install", "rembg", "onnxruntime")
+    _pip(venv, "install", "rembg==2.0.90", "onnxruntime")
 
     # ── Custom CUDA wheels (cumesh, nvdiffrast, flex_gemm, …) ─────────── #
     _install_cuda_wheels(venv, gpu_sm, cuda_version)

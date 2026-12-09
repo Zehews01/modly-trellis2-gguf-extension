@@ -77,6 +77,16 @@ _SLAT_RESCALE_T    = 4.0
 _MAX_NUM_TOKENS    = 150000
 
 
+# 去背模型固定用 u2net（U-2-Net，Apache-2.0）。rembg 2026-08 起預設改成 bria-rmbg（RMBG-2.0，CC BY-NC 非商用），
+# 不指定就會用到非商用模型。改其他模型前先查該模型授權。
+REMBG_MODEL = "u2net"
+
+
+def _has_transparency(image) -> bool:
+    """輸入圖已有透明像素（使用者自己去過背）就不再跑 rembg。"""
+    return image.mode == "RGBA" and image.getextrema()[3][0] < 255
+
+
 class Trellis2GGUFGenerator(BaseGenerator):
     MODEL_ID     = "trellis2"
     DISPLAY_NAME = "Trellis.2 GGUF"
@@ -1435,15 +1445,17 @@ class Trellis2GGUFGenerator(BaseGenerator):
 
         try:
             import rembg
-            if force_cpu:
-                session = rembg.new_session(providers=["CPUExecutionProvider"])
+            if _has_transparency(image):
+                pass
+            elif force_cpu:
+                session = rembg.new_session(REMBG_MODEL, providers=["CPUExecutionProvider"])
                 image   = rembg.remove(image, session=session)
             else:
                 try:
-                    session = rembg.new_session()
+                    session = rembg.new_session(REMBG_MODEL)
                     image   = rembg.remove(image, session=session)
                 except Exception:
-                    session = rembg.new_session(providers=["CPUExecutionProvider"])
+                    session = rembg.new_session(REMBG_MODEL, providers=["CPUExecutionProvider"])
                     image   = rembg.remove(image, session=session)
         except Exception as exc:
             print(f"[Trellis2GGUFGenerator] Background removal skipped: {exc}")
